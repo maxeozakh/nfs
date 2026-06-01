@@ -1,6 +1,38 @@
+
+import matplotlib.pyplot as plt
+import torch
 from fastai.collab import *
 from fastai.tabular.all import *
 import os
+
+pred = torch.tensor([1.1, 2.6, 0.1])
+labels = torch.tensor([[0.15], [0.84], [0.01]])
+labels = labels.view(labels.shape[0])
+torch_loss = nn.CrossEntropyLoss()(pred, labels)
+idk = torch.tensor([-5, -4, 0, 4, 5])
+print(idk)
+print(sigmoid_range(idk, 0, 5))
+
+
+def sigmoid_range(x, low, high):
+    return torch.sigmoid(x) * (high - low) + low
+
+
+x = torch.linspace(-6, 6, 200)
+ranges = [(0, 5.5)]
+
+for r in ranges:
+    y = sigmoid_range(x, *r)
+    plt.plot(x, y, label=f"range {r}")
+
+plt.legend()
+plt.title("Sigmoid range outputs")
+plt.xlabel("Input (logits)")
+plt.ylabel("Output (rating prediction)")
+plt.grid(True)
+plt.show()
+# print(torch_loss)
+# print(pred.shape, labels.shape)
 
 # if __name__ == '__main__':
 set_seed(42)
@@ -58,25 +90,34 @@ class DotProductBias(Module):
         return sigmoid_range(res, *self.y_range)
 
 
-model = DotProductBias(n_users, n_movies, n_factors)
-learn = Learner(dls, model, loss_func=MSELossFlat())
-retrain = True
+def cross_entropy_loss(x, y):
+    print('X:', x[0].item())
+    print('Y:', y[0].item())
+    loss = torch.randn(1,  requires_grad=True)
+    return loss
 
-MODEL_PATH = path/'models/dot_model.pth'
-os.makedirs(path/'models', exist_ok=True)
-if MODEL_PATH.exists() and not retrain:
-    state = torch.load(MODEL_PATH)
-    learn.model.load_state_dict(state)
-    print("Loaded saved model—skipping training.")
-else:
-    learn.fit_one_cycle(5, 5e-3, wd=0.1)
-    torch.save(learn.model.state_dict(), MODEL_PATH)
-    print("Trained and saved model.")
 
-movie_bias = learn.model.movie_bias.squeeze()
-idxs = movie_bias.argsort(descending=True)[:15]
-classics = [dls.classes['title'][i] for i in idxs]
-idxs = movie_bias.argsort()[:15]
-craplol = [dls.classes['title'][i] for i in idxs]
+# model = DotProductBias(n_users, n_movies, n_factors)
+# learn = Learner(dls, model, loss_func=cross_entropy_loss)
+# # learn = Learner(dls, model, loss_func=MSELossFlat())
+# retrain = True
+# n_epoch = 1
 
-print('classics:', classics, '\n', '\n', 'not classic:', craplol)
+# MODEL_PATH = path/'models/dot_model.pth'
+# os.makedirs(path/'models', exist_ok=True)
+# if MODEL_PATH.exists() and not retrain:
+#     state = torch.load(MODEL_PATH)
+#     learn.model.load_state_dict(state)
+#     print("Loaded saved model—skipping training.")
+# else:
+#     learn.fit_one_cycle(n_epoch, 5e-3, wd=0.1)
+#     torch.save(learn.model.state_dict(), MODEL_PATH)
+#     print("Trained and saved model.")
+
+# movie_bias = learn.model.movie_bias.squeeze()
+# idxs = movie_bias.argsort(descending=True)[:15]
+# classics = [dls.classes['title'][i] for i in idxs]
+# idxs = movie_bias.argsort()[:15]
+# craplol = [dls.classes['title'][i] for i in idxs]
+
+# print('classics:', classics, '\n', '\n', 'not classic:', craplol)
